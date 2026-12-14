@@ -19,7 +19,7 @@ zabbix_export:
         注意: Campus AP (AOS 8 コントローラ配下) や AOS 10 (Central 管理) の AP は AP 単体で AI-AP-MIB を応答しません。
       vendor:
         name: Aruba
-        version: 7.0-3
+        version: 7.0-4
       groups:
         - name: Templates/Network devices
       items:
@@ -1301,3 +1301,1400 @@ zabbix_export:
               newvalue: available
             - value: '2'
               newvalue: unknown
+      dashboards:
+        - uuid: b915442826364a7f9d0d9a4dc98169b7
+          name: 'AP-505J ダッシュボード'
+          auto_start: 'NO'
+          pages:
+            - name: '概要'
+              widgets:
+                - type: item
+                  name: 'AP の状態'
+                  x: '0'
+                  'y': '0'
+                  width: '12'
+                  height: '3'
+                  hide_header: 'YES'
+                  fields:
+                    - type: ITEM
+                      name: itemid.0
+                      value:
+                        host: 'Aruba AP-505J by SNMP'
+                        key: 'aruba.ap.status'
+                    - type: INTEGER
+                      name: show.0
+                      value: '1'
+                    - type: INTEGER
+                      name: show.1
+                      value: '2'
+                    - type: STRING
+                      name: description
+                      value: 'AP の状態'
+                    - type: INTEGER
+                      name: desc_v_pos
+                      value: '0'
+                    - type: INTEGER
+                      name: desc_size
+                      value: '14'
+                    - type: STRING
+                      name: desc_color
+                      value: 'FFFFFF'
+                    - type: INTEGER
+                      name: decimal_places
+                      value: '0'
+                    - type: INTEGER
+                      name: decimal_size
+                      value: '40'
+                    - type: INTEGER
+                      name: value_size
+                      value: '40'
+                    - type: STRING
+                      name: value_color
+                      value: 'FFFFFF'
+                    - type: INTEGER
+                      name: units_size
+                      value: '24'
+                    - type: STRING
+                      name: units_color
+                      value: 'FFFFFF'
+                    - type: STRING
+                      name: bg_color
+                      value: '1E2B3C'
+                    - type: STRING
+                      name: thresholds.0.color
+                      value: '0B7F1D'
+                    - type: STRING
+                      name: thresholds.0.threshold
+                      value: '1'
+                    - type: STRING
+                      name: thresholds.1.color
+                      value: 'C22F30'
+                    - type: STRING
+                      name: thresholds.1.threshold
+                      value: '2'
+                - type: item
+                  name: 'SNMP'
+                  x: '12'
+                  'y': '0'
+                  width: '12'
+                  height: '3'
+                  hide_header: 'YES'
+                  fields:
+                    - type: ITEM
+                      name: itemid.0
+                      value:
+                        host: 'Aruba AP-505J by SNMP'
+                        key: 'zabbix[host,snmp,available]'
+                    - type: INTEGER
+                      name: show.0
+                      value: '1'
+                    - type: INTEGER
+                      name: show.1
+                      value: '2'
+                    - type: STRING
+                      name: description
+                      value: 'SNMP'
+                    - type: INTEGER
+                      name: desc_v_pos
+                      value: '0'
+                    - type: INTEGER
+                      name: desc_size
+                      value: '14'
+                    - type: STRING
+                      name: desc_color
+                      value: 'FFFFFF'
+                    - type: INTEGER
+                      name: decimal_places
+                      value: '0'
+                    - type: INTEGER
+                      name: decimal_size
+                      value: '30'
+                    - type: INTEGER
+                      name: value_size
+                      value: '30'
+                    - type: STRING
+                      name: value_color
+                      value: 'FFFFFF'
+                    - type: INTEGER
+                      name: units_size
+                      value: '24'
+                    - type: STRING
+                      name: units_color
+                      value: 'FFFFFF'
+                    - type: STRING
+                      name: bg_color
+                      value: '1E2B3C'
+                    - type: STRING
+                      name: thresholds.0.color
+                      value: 'C22F30'
+                    - type: STRING
+                      name: thresholds.0.threshold
+                      value: '0'
+                    - type: STRING
+                      name: thresholds.1.color
+                      value: '0B7F1D'
+                    - type: STRING
+                      name: thresholds.1.threshold
+                      value: '1'
+                    - type: STRING
+                      name: thresholds.2.color
+                      value: 'A86200'
+                    - type: STRING
+                      name: thresholds.2.threshold
+                      value: '2'
+                - type: item
+                  name: '稼働時間'
+                  x: '24'
+                  'y': '0'
+                  width: '12'
+                  height: '3'
+                  hide_header: 'YES'
+                  fields:
+                    - type: ITEM
+                      name: itemid.0
+                      value:
+                        host: 'Aruba AP-505J by SNMP'
+                        key: 'aruba.ap.uptime'
+                    - type: INTEGER
+                      name: show.0
+                      value: '1'
+                    - type: INTEGER
+                      name: show.1
+                      value: '2'
+                    - type: STRING
+                      name: description
+                      value: '稼働時間'
+                    - type: INTEGER
+                      name: desc_v_pos
+                      value: '0'
+                    - type: INTEGER
+                      name: desc_size
+                      value: '14'
+                    - type: STRING
+                      name: desc_color
+                      value: 'FFFFFF'
+                    - type: INTEGER
+                      name: decimal_places
+                      value: '0'
+                    - type: INTEGER
+                      name: decimal_size
+                      value: '26'
+                    - type: INTEGER
+                      name: value_size
+                      value: '26'
+                    - type: STRING
+                      name: value_color
+                      value: 'FFFFFF'
+                    - type: INTEGER
+                      name: units_size
+                      value: '24'
+                    - type: STRING
+                      name: units_color
+                      value: 'FFFFFF'
+                    - type: STRING
+                      name: bg_color
+                      value: '1E2B3C'
+                - type: item
+                  name: '接続クライアント'
+                  x: '36'
+                  'y': '0'
+                  width: '12'
+                  height: '3'
+                  hide_header: 'YES'
+                  fields:
+                    - type: ITEM
+                      name: itemid.0
+                      value:
+                        host: 'Aruba AP-505J by SNMP'
+                        key: 'aruba.ap.clients'
+                    - type: INTEGER
+                      name: show.0
+                      value: '1'
+                    - type: INTEGER
+                      name: show.1
+                      value: '2'
+                    - type: STRING
+                      name: description
+                      value: '接続クライアント'
+                    - type: INTEGER
+                      name: desc_v_pos
+                      value: '0'
+                    - type: INTEGER
+                      name: desc_size
+                      value: '14'
+                    - type: STRING
+                      name: desc_color
+                      value: 'FFFFFF'
+                    - type: INTEGER
+                      name: decimal_places
+                      value: '0'
+                    - type: INTEGER
+                      name: decimal_size
+                      value: '40'
+                    - type: INTEGER
+                      name: value_size
+                      value: '40'
+                    - type: STRING
+                      name: value_color
+                      value: 'FFFFFF'
+                    - type: INTEGER
+                      name: units_size
+                      value: '24'
+                    - type: STRING
+                      name: units_color
+                      value: 'FFFFFF'
+                    - type: STRING
+                      name: bg_color
+                      value: '1E2B3C'
+                    - type: STRING
+                      name: thresholds.0.color
+                      value: 'A86200'
+                    - type: STRING
+                      name: thresholds.0.threshold
+                      value: '100'
+                - type: item
+                  name: 'ping 応答時間'
+                  x: '48'
+                  'y': '0'
+                  width: '12'
+                  height: '3'
+                  hide_header: 'YES'
+                  fields:
+                    - type: ITEM
+                      name: itemid.0
+                      value:
+                        host: 'Aruba AP-505J by SNMP'
+                        key: 'icmppingsec[{$ARUBA.AP.IP}]'
+                    - type: INTEGER
+                      name: show.0
+                      value: '1'
+                    - type: INTEGER
+                      name: show.1
+                      value: '2'
+                    - type: STRING
+                      name: description
+                      value: 'ping 応答時間'
+                    - type: INTEGER
+                      name: desc_v_pos
+                      value: '0'
+                    - type: INTEGER
+                      name: desc_size
+                      value: '14'
+                    - type: STRING
+                      name: desc_color
+                      value: 'FFFFFF'
+                    - type: INTEGER
+                      name: decimal_places
+                      value: '1'
+                    - type: INTEGER
+                      name: decimal_size
+                      value: '40'
+                    - type: INTEGER
+                      name: value_size
+                      value: '40'
+                    - type: STRING
+                      name: value_color
+                      value: 'FFFFFF'
+                    - type: INTEGER
+                      name: units_size
+                      value: '24'
+                    - type: STRING
+                      name: units_color
+                      value: 'FFFFFF'
+                    - type: STRING
+                      name: bg_color
+                      value: '1E2B3C'
+                    - type: STRING
+                      name: thresholds.0.color
+                      value: 'A86200'
+                    - type: STRING
+                      name: thresholds.0.threshold
+                      value: '0.15'
+                - type: item
+                  name: 'パケットロス'
+                  x: '60'
+                  'y': '0'
+                  width: '12'
+                  height: '3'
+                  hide_header: 'YES'
+                  fields:
+                    - type: ITEM
+                      name: itemid.0
+                      value:
+                        host: 'Aruba AP-505J by SNMP'
+                        key: 'icmppingloss[{$ARUBA.AP.IP}]'
+                    - type: INTEGER
+                      name: show.0
+                      value: '1'
+                    - type: INTEGER
+                      name: show.1
+                      value: '2'
+                    - type: STRING
+                      name: description
+                      value: 'パケットロス'
+                    - type: INTEGER
+                      name: desc_v_pos
+                      value: '0'
+                    - type: INTEGER
+                      name: desc_size
+                      value: '14'
+                    - type: STRING
+                      name: desc_color
+                      value: 'FFFFFF'
+                    - type: INTEGER
+                      name: decimal_places
+                      value: '0'
+                    - type: INTEGER
+                      name: decimal_size
+                      value: '40'
+                    - type: INTEGER
+                      name: value_size
+                      value: '40'
+                    - type: STRING
+                      name: value_color
+                      value: 'FFFFFF'
+                    - type: INTEGER
+                      name: units_size
+                      value: '24'
+                    - type: STRING
+                      name: units_color
+                      value: 'FFFFFF'
+                    - type: STRING
+                      name: bg_color
+                      value: '1E2B3C'
+                    - type: STRING
+                      name: thresholds.0.color
+                      value: 'A86200'
+                    - type: STRING
+                      name: thresholds.0.threshold
+                      value: '20'
+                    - type: STRING
+                      name: thresholds.1.color
+                      value: 'C22F30'
+                    - type: STRING
+                      name: thresholds.1.threshold
+                      value: '100'
+                - type: gauge
+                  name: 'CPU 使用率'
+                  x: '0'
+                  'y': '3'
+                  width: '14'
+                  height: '5'
+                  hide_header: 'YES'
+                  fields:
+                    - type: ITEM
+                      name: itemid.0
+                      value:
+                        host: 'Aruba AP-505J by SNMP'
+                        key: 'aruba.ap.cpu.util'
+                    - type: STRING
+                      name: description
+                      value: 'CPU 使用率'
+                    - type: INTEGER
+                      name: desc_v_pos
+                      value: '0'
+                    - type: INTEGER
+                      name: desc_size
+                      value: '12'
+                    - type: INTEGER
+                      name: decimal_places
+                      value: '0'
+                    - type: INTEGER
+                      name: value_size
+                      value: '28'
+                    - type: INTEGER
+                      name: value_bold
+                      value: '1'
+                    - type: INTEGER
+                      name: value_arc_size
+                      value: '22'
+                    - type: INTEGER
+                      name: th_show_arc
+                      value: '1'
+                    - type: STRING
+                      name: thresholds.0.color
+                      value: '0B7F1D'
+                    - type: STRING
+                      name: thresholds.0.threshold
+                      value: '0'
+                    - type: STRING
+                      name: thresholds.1.color
+                      value: 'A86200'
+                    - type: STRING
+                      name: thresholds.1.threshold
+                      value: '70'
+                    - type: STRING
+                      name: thresholds.2.color
+                      value: 'C22F30'
+                    - type: STRING
+                      name: thresholds.2.threshold
+                      value: '90'
+                - type: gauge
+                  name: 'メモリ使用率'
+                  x: '14'
+                  'y': '3'
+                  width: '14'
+                  height: '5'
+                  hide_header: 'YES'
+                  fields:
+                    - type: ITEM
+                      name: itemid.0
+                      value:
+                        host: 'Aruba AP-505J by SNMP'
+                        key: 'aruba.ap.memory.util'
+                    - type: STRING
+                      name: description
+                      value: 'メモリ使用率'
+                    - type: INTEGER
+                      name: desc_v_pos
+                      value: '0'
+                    - type: INTEGER
+                      name: desc_size
+                      value: '12'
+                    - type: INTEGER
+                      name: decimal_places
+                      value: '0'
+                    - type: INTEGER
+                      name: value_size
+                      value: '28'
+                    - type: INTEGER
+                      name: value_bold
+                      value: '1'
+                    - type: INTEGER
+                      name: value_arc_size
+                      value: '22'
+                    - type: INTEGER
+                      name: th_show_arc
+                      value: '1'
+                    - type: STRING
+                      name: thresholds.0.color
+                      value: '0B7F1D'
+                    - type: STRING
+                      name: thresholds.0.threshold
+                      value: '0'
+                    - type: STRING
+                      name: thresholds.1.color
+                      value: 'A86200'
+                    - type: STRING
+                      name: thresholds.1.threshold
+                      value: '70'
+                    - type: STRING
+                      name: thresholds.2.color
+                      value: 'C22F30'
+                    - type: STRING
+                      name: thresholds.2.threshold
+                      value: '90'
+                - type: honeycomb
+                  name: 'チャネル使用率 (現在)'
+                  x: '28'
+                  'y': '3'
+                  width: '20'
+                  height: '5'
+                  fields:
+                    - type: STRING
+                      name: items.0
+                      value: 'Radio *: Channel utilization'
+                    - type: STRING
+                      name: primary_label
+                      value: '{{ITEM.NAME}.regsub("Radio (.*): Channel utilization","\1")}'
+                    - type: STRING
+                      name: primary_label_color
+                      value: 'FFFFFF'
+                    - type: STRING
+                      name: secondary_label_color
+                      value: 'FFFFFF'
+                    - type: INTEGER
+                      name: secondary_label_decimal_places
+                      value: '0'
+                    - type: STRING
+                      name: bg_color
+                      value: '1E2B3C'
+                    - type: STRING
+                      name: reference
+                      value: 'AAAAB'
+                    - type: STRING
+                      name: thresholds.0.color
+                      value: '0B7F1D'
+                    - type: STRING
+                      name: thresholds.0.threshold
+                      value: '0'
+                    - type: STRING
+                      name: thresholds.1.color
+                      value: 'A86200'
+                    - type: STRING
+                      name: thresholds.1.threshold
+                      value: '50'
+                    - type: STRING
+                      name: thresholds.2.color
+                      value: 'C22F30'
+                    - type: STRING
+                      name: thresholds.2.threshold
+                      value: '80'
+                - type: problems
+                  name: '発生中の障害'
+                  x: '48'
+                  'y': '3'
+                  width: '24'
+                  height: '5'
+                  fields:
+                    - type: INTEGER
+                      name: show
+                      value: '3'
+                    - type: INTEGER
+                      name: show_lines
+                      value: '10'
+                    - type: STRING
+                      name: reference
+                      value: 'AAAAC'
+                - type: svggraph
+                  name: '接続クライアント数'
+                  x: '0'
+                  'y': '8'
+                  width: '36'
+                  height: '5'
+                  fields:
+                    - type: STRING
+                      name: ds.0.items.0
+                      value: 'Radio 5GHz: Clients'
+                    - type: STRING
+                      name: ds.0.color
+                      value: '338CED'
+                    - type: INTEGER
+                      name: ds.0.width
+                      value: '2'
+                    - type: INTEGER
+                      name: ds.0.transparency
+                      value: '1'
+                    - type: INTEGER
+                      name: ds.0.fill
+                      value: '2'
+                    - type: INTEGER
+                      name: ds.0.type
+                      value: '2'
+                    - type: STRING
+                      name: ds.1.items.0
+                      value: 'Radio 2.4GHz: Clients'
+                    - type: STRING
+                      name: ds.1.color
+                      value: 'E76624'
+                    - type: INTEGER
+                      name: ds.1.width
+                      value: '2'
+                    - type: INTEGER
+                      name: ds.1.transparency
+                      value: '1'
+                    - type: INTEGER
+                      name: ds.1.fill
+                      value: '2'
+                    - type: INTEGER
+                      name: ds.1.type
+                      value: '2'
+                    - type: STRING
+                      name: lefty_min
+                      value: '0'
+                    - type: INTEGER
+                      name: righty
+                      value: '0'
+                    - type: INTEGER
+                      name: legend_statistic
+                      value: '1'
+                    - type: INTEGER
+                      name: legend_lines
+                      value: '2'
+                    - type: STRING
+                      name: reference
+                      value: 'AAAAD'
+                - type: svggraph
+                  name: 'チャネル使用率'
+                  x: '36'
+                  'y': '8'
+                  width: '36'
+                  height: '5'
+                  fields:
+                    - type: STRING
+                      name: ds.0.items.0
+                      value: 'Radio 5GHz: Channel utilization'
+                    - type: STRING
+                      name: ds.0.color
+                      value: '338CED'
+                    - type: INTEGER
+                      name: ds.0.width
+                      value: '2'
+                    - type: INTEGER
+                      name: ds.0.transparency
+                      value: '1'
+                    - type: INTEGER
+                      name: ds.0.fill
+                      value: '2'
+                    - type: STRING
+                      name: ds.1.items.0
+                      value: 'Radio 2.4GHz: Channel utilization'
+                    - type: STRING
+                      name: ds.1.color
+                      value: 'E76624'
+                    - type: INTEGER
+                      name: ds.1.width
+                      value: '2'
+                    - type: INTEGER
+                      name: ds.1.transparency
+                      value: '1'
+                    - type: INTEGER
+                      name: ds.1.fill
+                      value: '2'
+                    - type: STRING
+                      name: lefty_min
+                      value: '0'
+                    - type: STRING
+                      name: lefty_max
+                      value: '100'
+                    - type: INTEGER
+                      name: righty
+                      value: '0'
+                    - type: INTEGER
+                      name: legend_statistic
+                      value: '1'
+                    - type: INTEGER
+                      name: legend_lines
+                      value: '2'
+                    - type: STRING
+                      name: reference
+                      value: 'AAAAE'
+                - type: svggraph
+                  name: '無線 受信 (端末 → AP)'
+                  x: '0'
+                  'y': '13'
+                  width: '36'
+                  height: '5'
+                  fields:
+                    - type: STRING
+                      name: ds.0.items.0
+                      value: 'Radio 5GHz: Bits received'
+                    - type: STRING
+                      name: ds.0.color
+                      value: '338CED'
+                    - type: INTEGER
+                      name: ds.0.width
+                      value: '2'
+                    - type: INTEGER
+                      name: ds.0.transparency
+                      value: '1'
+                    - type: INTEGER
+                      name: ds.0.fill
+                      value: '2'
+                    - type: STRING
+                      name: ds.1.items.0
+                      value: 'Radio 2.4GHz: Bits received'
+                    - type: STRING
+                      name: ds.1.color
+                      value: 'E76624'
+                    - type: INTEGER
+                      name: ds.1.width
+                      value: '2'
+                    - type: INTEGER
+                      name: ds.1.transparency
+                      value: '1'
+                    - type: INTEGER
+                      name: ds.1.fill
+                      value: '2'
+                    - type: STRING
+                      name: lefty_min
+                      value: '0'
+                    - type: INTEGER
+                      name: righty
+                      value: '0'
+                    - type: INTEGER
+                      name: legend_statistic
+                      value: '1'
+                    - type: INTEGER
+                      name: legend_lines
+                      value: '2'
+                    - type: STRING
+                      name: reference
+                      value: 'AAAAF'
+                - type: svggraph
+                  name: '無線 送信 (AP → 端末)'
+                  x: '36'
+                  'y': '13'
+                  width: '36'
+                  height: '5'
+                  fields:
+                    - type: STRING
+                      name: ds.0.items.0
+                      value: 'Radio 5GHz: Bits sent'
+                    - type: STRING
+                      name: ds.0.color
+                      value: '338CED'
+                    - type: INTEGER
+                      name: ds.0.width
+                      value: '2'
+                    - type: INTEGER
+                      name: ds.0.transparency
+                      value: '1'
+                    - type: INTEGER
+                      name: ds.0.fill
+                      value: '2'
+                    - type: STRING
+                      name: ds.1.items.0
+                      value: 'Radio 2.4GHz: Bits sent'
+                    - type: STRING
+                      name: ds.1.color
+                      value: 'E76624'
+                    - type: INTEGER
+                      name: ds.1.width
+                      value: '2'
+                    - type: INTEGER
+                      name: ds.1.transparency
+                      value: '1'
+                    - type: INTEGER
+                      name: ds.1.fill
+                      value: '2'
+                    - type: STRING
+                      name: lefty_min
+                      value: '0'
+                    - type: INTEGER
+                      name: righty
+                      value: '0'
+                    - type: INTEGER
+                      name: legend_statistic
+                      value: '1'
+                    - type: INTEGER
+                      name: legend_lines
+                      value: '2'
+                    - type: STRING
+                      name: reference
+                      value: 'AAAAG'
+            - name: '無線'
+              widgets:
+                - type: honeycomb
+                  name: 'ラジオの状態'
+                  x: '0'
+                  'y': '0'
+                  width: '24'
+                  height: '4'
+                  fields:
+                    - type: STRING
+                      name: items.0
+                      value: 'Radio *: Status'
+                    - type: STRING
+                      name: primary_label
+                      value: '{{ITEM.NAME}.regsub("Radio (.*): Status","\1")}'
+                    - type: STRING
+                      name: primary_label_color
+                      value: 'FFFFFF'
+                    - type: STRING
+                      name: secondary_label_color
+                      value: 'FFFFFF'
+                    - type: INTEGER
+                      name: secondary_label_decimal_places
+                      value: '0'
+                    - type: STRING
+                      name: bg_color
+                      value: '1E2B3C'
+                    - type: STRING
+                      name: reference
+                      value: 'AAAAH'
+                    - type: STRING
+                      name: thresholds.0.color
+                      value: '0B7F1D'
+                    - type: STRING
+                      name: thresholds.0.threshold
+                      value: '1'
+                    - type: STRING
+                      name: thresholds.1.color
+                      value: 'C22F30'
+                    - type: STRING
+                      name: thresholds.1.threshold
+                      value: '2'
+                - type: honeycomb
+                  name: 'チャネル'
+                  x: '24'
+                  'y': '0'
+                  width: '24'
+                  height: '4'
+                  fields:
+                    - type: STRING
+                      name: items.0
+                      value: 'Radio *: Channel'
+                    - type: STRING
+                      name: primary_label
+                      value: '{{ITEM.NAME}.regsub("Radio (.*): Channel","\1")}'
+                    - type: STRING
+                      name: primary_label_color
+                      value: 'FFFFFF'
+                    - type: STRING
+                      name: secondary_label_color
+                      value: 'FFFFFF'
+                    - type: INTEGER
+                      name: secondary_label_decimal_places
+                      value: '0'
+                    - type: STRING
+                      name: bg_color
+                      value: '1E2B3C'
+                    - type: STRING
+                      name: reference
+                      value: 'AAAAI'
+                - type: honeycomb
+                  name: '接続クライアント'
+                  x: '48'
+                  'y': '0'
+                  width: '24'
+                  height: '4'
+                  fields:
+                    - type: STRING
+                      name: items.0
+                      value: 'Radio *: Clients'
+                    - type: STRING
+                      name: primary_label
+                      value: '{{ITEM.NAME}.regsub("Radio (.*): Clients","\1")}'
+                    - type: STRING
+                      name: primary_label_color
+                      value: 'FFFFFF'
+                    - type: STRING
+                      name: secondary_label_color
+                      value: 'FFFFFF'
+                    - type: INTEGER
+                      name: secondary_label_decimal_places
+                      value: '0'
+                    - type: STRING
+                      name: bg_color
+                      value: '1E2B3C'
+                    - type: STRING
+                      name: reference
+                      value: 'AAAAJ'
+                - type: svggraph
+                  name: 'ノイズフロア (-dBm、値が大きいほど静か)'
+                  x: '0'
+                  'y': '4'
+                  width: '36'
+                  height: '5'
+                  fields:
+                    - type: STRING
+                      name: ds.0.items.0
+                      value: 'Radio 5GHz: Noise floor'
+                    - type: STRING
+                      name: ds.0.color
+                      value: '338CED'
+                    - type: INTEGER
+                      name: ds.0.width
+                      value: '2'
+                    - type: INTEGER
+                      name: ds.0.transparency
+                      value: '1'
+                    - type: INTEGER
+                      name: ds.0.fill
+                      value: '0'
+                    - type: STRING
+                      name: ds.1.items.0
+                      value: 'Radio 2.4GHz: Noise floor'
+                    - type: STRING
+                      name: ds.1.color
+                      value: 'E76624'
+                    - type: INTEGER
+                      name: ds.1.width
+                      value: '2'
+                    - type: INTEGER
+                      name: ds.1.transparency
+                      value: '1'
+                    - type: INTEGER
+                      name: ds.1.fill
+                      value: '0'
+                    - type: INTEGER
+                      name: righty
+                      value: '0'
+                    - type: INTEGER
+                      name: legend_statistic
+                      value: '1'
+                    - type: INTEGER
+                      name: legend_lines
+                      value: '2'
+                    - type: STRING
+                      name: reference
+                      value: 'AAAAK'
+                - type: svggraph
+                  name: '送信出力'
+                  x: '36'
+                  'y': '4'
+                  width: '36'
+                  height: '5'
+                  fields:
+                    - type: STRING
+                      name: ds.0.items.0
+                      value: 'Radio 5GHz: Transmit power'
+                    - type: STRING
+                      name: ds.0.color
+                      value: '338CED'
+                    - type: INTEGER
+                      name: ds.0.width
+                      value: '2'
+                    - type: INTEGER
+                      name: ds.0.transparency
+                      value: '1'
+                    - type: INTEGER
+                      name: ds.0.fill
+                      value: '0'
+                    - type: INTEGER
+                      name: ds.0.type
+                      value: '2'
+                    - type: STRING
+                      name: ds.1.items.0
+                      value: 'Radio 2.4GHz: Transmit power'
+                    - type: STRING
+                      name: ds.1.color
+                      value: 'E76624'
+                    - type: INTEGER
+                      name: ds.1.width
+                      value: '2'
+                    - type: INTEGER
+                      name: ds.1.transparency
+                      value: '1'
+                    - type: INTEGER
+                      name: ds.1.fill
+                      value: '0'
+                    - type: INTEGER
+                      name: ds.1.type
+                      value: '2'
+                    - type: STRING
+                      name: lefty_min
+                      value: '0'
+                    - type: INTEGER
+                      name: righty
+                      value: '0'
+                    - type: INTEGER
+                      name: legend_statistic
+                      value: '1'
+                    - type: INTEGER
+                      name: legend_lines
+                      value: '2'
+                    - type: STRING
+                      name: reference
+                      value: 'AAAAL'
+                - type: svggraph
+                  name: '送信ドロップ'
+                  x: '0'
+                  'y': '9'
+                  width: '36'
+                  height: '5'
+                  fields:
+                    - type: STRING
+                      name: ds.0.items.0
+                      value: 'Radio 5GHz: Transmit drops'
+                    - type: STRING
+                      name: ds.0.color
+                      value: '338CED'
+                    - type: INTEGER
+                      name: ds.0.width
+                      value: '2'
+                    - type: INTEGER
+                      name: ds.0.transparency
+                      value: '1'
+                    - type: INTEGER
+                      name: ds.0.fill
+                      value: '2'
+                    - type: STRING
+                      name: ds.1.items.0
+                      value: 'Radio 2.4GHz: Transmit drops'
+                    - type: STRING
+                      name: ds.1.color
+                      value: 'E76624'
+                    - type: INTEGER
+                      name: ds.1.width
+                      value: '2'
+                    - type: INTEGER
+                      name: ds.1.transparency
+                      value: '1'
+                    - type: INTEGER
+                      name: ds.1.fill
+                      value: '2'
+                    - type: STRING
+                      name: lefty_min
+                      value: '0'
+                    - type: INTEGER
+                      name: righty
+                      value: '0'
+                    - type: INTEGER
+                      name: legend_statistic
+                      value: '1'
+                    - type: INTEGER
+                      name: legend_lines
+                      value: '2'
+                    - type: STRING
+                      name: reference
+                      value: 'AAAAM'
+                - type: svggraph
+                  name: '受信不良フレーム'
+                  x: '36'
+                  'y': '9'
+                  width: '36'
+                  height: '5'
+                  fields:
+                    - type: STRING
+                      name: ds.0.items.0
+                      value: 'Radio 5GHz: Receive bad frames'
+                    - type: STRING
+                      name: ds.0.color
+                      value: '338CED'
+                    - type: INTEGER
+                      name: ds.0.width
+                      value: '2'
+                    - type: INTEGER
+                      name: ds.0.transparency
+                      value: '1'
+                    - type: INTEGER
+                      name: ds.0.fill
+                      value: '2'
+                    - type: STRING
+                      name: ds.1.items.0
+                      value: 'Radio 2.4GHz: Receive bad frames'
+                    - type: STRING
+                      name: ds.1.color
+                      value: 'E76624'
+                    - type: INTEGER
+                      name: ds.1.width
+                      value: '2'
+                    - type: INTEGER
+                      name: ds.1.transparency
+                      value: '1'
+                    - type: INTEGER
+                      name: ds.1.fill
+                      value: '2'
+                    - type: STRING
+                      name: lefty_min
+                      value: '0'
+                    - type: INTEGER
+                      name: righty
+                      value: '0'
+                    - type: INTEGER
+                      name: legend_statistic
+                      value: '1'
+                    - type: INTEGER
+                      name: legend_lines
+                      value: '2'
+                    - type: STRING
+                      name: reference
+                      value: 'AAAAN'
+            - name: '有線・システム'
+              widgets:
+                - type: honeycomb
+                  name: '有線ポートの状態'
+                  x: '0'
+                  'y': '0'
+                  width: '36'
+                  height: '4'
+                  fields:
+                    - type: STRING
+                      name: items.0
+                      value: 'Interface *: Operational status'
+                    - type: STRING
+                      name: primary_label
+                      value: '{{ITEM.NAME}.regsub("Interface (.*): Operational status","\1")}'
+                    - type: STRING
+                      name: primary_label_color
+                      value: 'FFFFFF'
+                    - type: STRING
+                      name: secondary_label_color
+                      value: 'FFFFFF'
+                    - type: INTEGER
+                      name: secondary_label_decimal_places
+                      value: '0'
+                    - type: STRING
+                      name: bg_color
+                      value: '1E2B3C'
+                    - type: STRING
+                      name: reference
+                      value: 'AAAAO'
+                    - type: STRING
+                      name: thresholds.0.color
+                      value: '0B7F1D'
+                    - type: STRING
+                      name: thresholds.0.threshold
+                      value: '1'
+                    - type: STRING
+                      name: thresholds.1.color
+                      value: 'C22F30'
+                    - type: STRING
+                      name: thresholds.1.threshold
+                      value: '2'
+                - type: honeycomb
+                  name: 'リンク速度'
+                  x: '36'
+                  'y': '0'
+                  width: '36'
+                  height: '4'
+                  fields:
+                    - type: STRING
+                      name: items.0
+                      value: 'Interface *: Speed'
+                    - type: STRING
+                      name: primary_label
+                      value: '{{ITEM.NAME}.regsub("Interface (.*): Speed","\1")}'
+                    - type: STRING
+                      name: primary_label_color
+                      value: 'FFFFFF'
+                    - type: STRING
+                      name: secondary_label_color
+                      value: 'FFFFFF'
+                    - type: INTEGER
+                      name: secondary_label_decimal_places
+                      value: '0'
+                    - type: STRING
+                      name: bg_color
+                      value: '1E2B3C'
+                    - type: STRING
+                      name: reference
+                      value: 'AAAAP'
+                - type: svggraph
+                  name: '有線トラフィック'
+                  x: '0'
+                  'y': '4'
+                  width: '36'
+                  height: '5'
+                  fields:
+                    - type: STRING
+                      name: ds.0.items.0
+                      value: 'Interface *: Bits received'
+                    - type: STRING
+                      name: ds.0.color
+                      value: '00A888'
+                    - type: INTEGER
+                      name: ds.0.width
+                      value: '2'
+                    - type: INTEGER
+                      name: ds.0.transparency
+                      value: '1'
+                    - type: INTEGER
+                      name: ds.0.fill
+                      value: '2'
+                    - type: STRING
+                      name: ds.1.items.0
+                      value: 'Interface *: Bits sent'
+                    - type: STRING
+                      name: ds.1.color
+                      value: '9887EF'
+                    - type: INTEGER
+                      name: ds.1.width
+                      value: '2'
+                    - type: INTEGER
+                      name: ds.1.transparency
+                      value: '1'
+                    - type: INTEGER
+                      name: ds.1.fill
+                      value: '2'
+                    - type: STRING
+                      name: lefty_min
+                      value: '0'
+                    - type: INTEGER
+                      name: righty
+                      value: '0'
+                    - type: INTEGER
+                      name: legend_statistic
+                      value: '1'
+                    - type: INTEGER
+                      name: legend_lines
+                      value: '2'
+                    - type: STRING
+                      name: reference
+                      value: 'AAAAQ'
+                - type: svggraph
+                  name: '有線エラー'
+                  x: '36'
+                  'y': '4'
+                  width: '36'
+                  height: '5'
+                  fields:
+                    - type: STRING
+                      name: ds.0.items.0
+                      value: 'Interface *: Inbound packets with errors'
+                    - type: STRING
+                      name: ds.0.color
+                      value: '00A888'
+                    - type: INTEGER
+                      name: ds.0.width
+                      value: '2'
+                    - type: INTEGER
+                      name: ds.0.transparency
+                      value: '1'
+                    - type: INTEGER
+                      name: ds.0.fill
+                      value: '2'
+                    - type: STRING
+                      name: ds.1.items.0
+                      value: 'Interface *: Outbound packets with errors'
+                    - type: STRING
+                      name: ds.1.color
+                      value: '9887EF'
+                    - type: INTEGER
+                      name: ds.1.width
+                      value: '2'
+                    - type: INTEGER
+                      name: ds.1.transparency
+                      value: '1'
+                    - type: INTEGER
+                      name: ds.1.fill
+                      value: '2'
+                    - type: STRING
+                      name: lefty_min
+                      value: '0'
+                    - type: INTEGER
+                      name: righty
+                      value: '0'
+                    - type: INTEGER
+                      name: legend_statistic
+                      value: '1'
+                    - type: INTEGER
+                      name: legend_lines
+                      value: '2'
+                    - type: STRING
+                      name: reference
+                      value: 'AAAAR'
+                - type: svggraph
+                  name: 'ping 応答時間'
+                  x: '0'
+                  'y': '9'
+                  width: '36'
+                  height: '5'
+                  fields:
+                    - type: INTEGER
+                      name: ds.0.dataset_type
+                      value: '0'
+                    - type: ITEM
+                      name: ds.0.itemids.0
+                      value:
+                        host: 'Aruba AP-505J by SNMP'
+                        key: 'icmppingsec[{$ARUBA.AP.IP}]'
+                    - type: STRING
+                      name: ds.0.color.0
+                      value: '338CED'
+                    - type: INTEGER
+                      name: ds.0.width
+                      value: '2'
+                    - type: INTEGER
+                      name: ds.0.transparency
+                      value: '1'
+                    - type: INTEGER
+                      name: ds.0.fill
+                      value: '2'
+                    - type: STRING
+                      name: lefty_min
+                      value: '0'
+                    - type: INTEGER
+                      name: righty
+                      value: '0'
+                    - type: INTEGER
+                      name: legend_statistic
+                      value: '1'
+                    - type: INTEGER
+                      name: legend_lines
+                      value: '1'
+                    - type: STRING
+                      name: reference
+                      value: 'AAAAS'
+                - type: svggraph
+                  name: 'パケットロス'
+                  x: '36'
+                  'y': '9'
+                  width: '36'
+                  height: '5'
+                  fields:
+                    - type: INTEGER
+                      name: ds.0.dataset_type
+                      value: '0'
+                    - type: ITEM
+                      name: ds.0.itemids.0
+                      value:
+                        host: 'Aruba AP-505J by SNMP'
+                        key: 'icmppingloss[{$ARUBA.AP.IP}]'
+                    - type: STRING
+                      name: ds.0.color.0
+                      value: '338CED'
+                    - type: INTEGER
+                      name: ds.0.width
+                      value: '2'
+                    - type: INTEGER
+                      name: ds.0.transparency
+                      value: '1'
+                    - type: INTEGER
+                      name: ds.0.fill
+                      value: '2'
+                    - type: STRING
+                      name: lefty_min
+                      value: '0'
+                    - type: STRING
+                      name: lefty_max
+                      value: '100'
+                    - type: INTEGER
+                      name: righty
+                      value: '0'
+                    - type: INTEGER
+                      name: legend_statistic
+                      value: '1'
+                    - type: INTEGER
+                      name: legend_lines
+                      value: '1'
+                    - type: STRING
+                      name: reference
+                      value: 'AAAAT'
+                - type: svggraph
+                  name: 'CPU とメモリの使用率'
+                  x: '0'
+                  'y': '14'
+                  width: '72'
+                  height: '5'
+                  fields:
+                    - type: INTEGER
+                      name: ds.0.dataset_type
+                      value: '0'
+                    - type: ITEM
+                      name: ds.0.itemids.0
+                      value:
+                        host: 'Aruba AP-505J by SNMP'
+                        key: 'aruba.ap.cpu.util'
+                    - type: STRING
+                      name: ds.0.color.0
+                      value: '00A888'
+                    - type: INTEGER
+                      name: ds.0.width
+                      value: '2'
+                    - type: INTEGER
+                      name: ds.0.transparency
+                      value: '1'
+                    - type: INTEGER
+                      name: ds.0.fill
+                      value: '2'
+                    - type: INTEGER
+                      name: ds.1.dataset_type
+                      value: '0'
+                    - type: ITEM
+                      name: ds.1.itemids.0
+                      value:
+                        host: 'Aruba AP-505J by SNMP'
+                        key: 'aruba.ap.memory.util'
+                    - type: STRING
+                      name: ds.1.color.0
+                      value: '9887EF'
+                    - type: INTEGER
+                      name: ds.1.width
+                      value: '2'
+                    - type: INTEGER
+                      name: ds.1.transparency
+                      value: '1'
+                    - type: INTEGER
+                      name: ds.1.fill
+                      value: '2'
+                    - type: STRING
+                      name: lefty_min
+                      value: '0'
+                    - type: STRING
+                      name: lefty_max
+                      value: '100'
+                    - type: INTEGER
+                      name: righty
+                      value: '0'
+                    - type: INTEGER
+                      name: legend_statistic
+                      value: '1'
+                    - type: INTEGER
+                      name: legend_lines
+                      value: '2'
+                    - type: STRING
+                      name: reference
+                      value: 'AAAAU'

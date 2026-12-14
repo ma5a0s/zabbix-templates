@@ -19,7 +19,7 @@ zabbix_export:
         注意: Campus AP (AOS 8 コントローラ配下) や AOS 10 (Central 管理) の AP は AP 単体で AI-AP-MIB を応答しません。
       vendor:
         name: Aruba
-        version: 7.0-3
+        version: 7.0-4
       groups:
         - name: Templates/Network devices
       items:
