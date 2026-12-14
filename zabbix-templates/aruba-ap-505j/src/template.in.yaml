@@ -1,0 +1,1138 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: NEW
+      name: Templates/Network devices
+  templates:
+    - uuid: NEW
+      template: 'Aruba AP-505J by SNMP'
+      name: 'Aruba AP-505J by SNMP'
+      description: |
+        HPE Aruba Networking AP-505 / AP-505J を「AP 1 台 = Zabbix ホスト 1 台」で SNMP 監視するテンプレートです。
+        Instant AOS (IAP) モードの AP を対象とし、AI-AP-MIB と標準 MIB (SNMPv2-MIB, IF-MIB) を使用します。
+
+        対象 AP の特定:
+        - スタンドアロン IAP (クラスタに AP が 1 台だけ) の場合は設定不要
+        - クラスタ構成の場合はホストマクロ {$ARUBA.AP.IP} に対象 AP の IP を設定
+
+        要件: Zabbix 7.0 以降
+        注意: Campus AP (AOS 8 コントローラ配下) や AOS 10 (Central 管理) の AP は AP 単体で AI-AP-MIB を応答しません。
+      vendor:
+        name: Aruba
+        version: 7.0-3
+      groups:
+        - name: Templates/Network devices
+      items:
+        - uuid: NEW
+          name: 'SNMP agent availability'
+          type: INTERNAL
+          key: 'zabbix[host,snmp,available]'
+          history: 7d
+          description: 'SNMP インターフェースの可用性 (0: 利用不可, 1: 利用可能, 2: 不明)'
+          valuemap:
+            name: zabbix.host.available
+          tags:
+            - tag: component
+              value: health
+          triggers:
+            - uuid: NEW
+              expression: 'max(/Aruba AP-505J by SNMP/zabbix[host,snmp,available],{$SNMP.TIMEOUT})=0'
+              name: 'No SNMP data collection'
+              opdata: 'Current state: {ITEM.LASTVALUE1}'
+              priority: WARNING
+              description: 'SNMP エージェントから応答がありません。コミュニティ名 / SNMP 設定 / ACL を確認してください。'
+              dependencies:
+                - name: 'AP is unavailable by ICMP ping'
+                  expression: 'max(/Aruba AP-505J by SNMP/icmpping[{$ARUBA.AP.IP}],#3)=0'
+              tags:
+                - tag: scope
+                  value: availability
+        - uuid: NEW
+          name: 'ICMP ping'
+          type: SIMPLE
+          key: 'icmpping[{$ARUBA.AP.IP}]'
+          history: 7d
+          description: '{$ARUBA.AP.IP} が空ならホストインターフェースの IP、設定されていればその IP に ping します。'
+          valuemap:
+            name: 'Service state'
+          tags:
+            - tag: component
+              value: health
+          triggers:
+            - uuid: NEW
+              expression: 'max(/Aruba AP-505J by SNMP/icmpping[{$ARUBA.AP.IP}],#3)=0'
+              name: 'AP is unavailable by ICMP ping'
+              priority: HIGH
+              description: '直近 3 回の ICMP ping に応答がありません。'
+              tags:
+                - tag: scope
+                  value: availability
+        - uuid: NEW
+          name: 'ICMP loss'
+          type: SIMPLE
+          key: 'icmppingloss[{$ARUBA.AP.IP}]'
+          history: 7d
+          value_type: FLOAT
+          units: '%'
+          tags:
+            - tag: component
+              value: health
+          triggers:
+            - uuid: NEW
+              expression: 'min(/Aruba AP-505J by SNMP/icmppingloss[{$ARUBA.AP.IP}],5m)>{$ICMP_LOSS_WARN} and min(/Aruba AP-505J by SNMP/icmppingloss[{$ARUBA.AP.IP}],5m)<100'
+              name: 'High ICMP ping loss'
+              opdata: 'Loss: {ITEM.LASTVALUE1}'
+              priority: WARNING
+              dependencies:
+                - name: 'AP is unavailable by ICMP ping'
+                  expression: 'max(/Aruba AP-505J by SNMP/icmpping[{$ARUBA.AP.IP}],#3)=0'
+              tags:
+                - tag: scope
+                  value: performance
+        - uuid: NEW
+          name: 'ICMP response time'
+          type: SIMPLE
+          key: 'icmppingsec[{$ARUBA.AP.IP}]'
+          history: 7d
+          value_type: FLOAT
+          units: s
+          tags:
+            - tag: component
+              value: health
+          triggers:
+            - uuid: NEW
+              expression: 'avg(/Aruba AP-505J by SNMP/icmppingsec[{$ARUBA.AP.IP}],5m)>{$ICMP_RESPONSE_TIME_WARN}'
+              name: 'High ICMP ping response time'
+              opdata: 'Value: {ITEM.LASTVALUE1}'
+              priority: WARNING
+              dependencies:
+                - name: 'High ICMP ping loss'
+                  expression: 'min(/Aruba AP-505J by SNMP/icmppingloss[{$ARUBA.AP.IP}],5m)>{$ICMP_LOSS_WARN} and min(/Aruba AP-505J by SNMP/icmppingloss[{$ARUBA.AP.IP}],5m)<100'
+                - name: 'AP is unavailable by ICMP ping'
+                  expression: 'max(/Aruba AP-505J by SNMP/icmpping[{$ARUBA.AP.IP}],#3)=0'
+              tags:
+                - tag: scope
+                  value: performance
+        - uuid: NEW
+          name: 'System name'
+          type: SNMP_AGENT
+          snmp_oid: 'get[1.3.6.1.2.1.1.5.0]'
+          key: system.name
+          delay: 15m
+          history: 7d
+          trends: '0'
+          value_type: CHAR
+          description: 'MIB: SNMPv2-MIB sysName'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 12h
+          tags:
+            - tag: component
+              value: system
+        - uuid: NEW
+          name: 'System description'
+          type: SNMP_AGENT
+          snmp_oid: 'get[1.3.6.1.2.1.1.1.0]'
+          key: system.descr
+          delay: 15m
+          history: 7d
+          trends: '0'
+          value_type: TEXT
+          description: 'MIB: SNMPv2-MIB sysDescr (モデル名・ArubaOS バージョンを含む)'
+          inventory_link: OS
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 12h
+          tags:
+            - tag: component
+              value: system
+        - uuid: NEW
+          name: 'System location'
+          type: SNMP_AGENT
+          snmp_oid: 'get[1.3.6.1.2.1.1.6.0]'
+          key: system.location
+          delay: 15m
+          history: 7d
+          trends: '0'
+          value_type: CHAR
+          description: 'MIB: SNMPv2-MIB sysLocation'
+          inventory_link: LOCATION
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 12h
+          tags:
+            - tag: component
+              value: system
+        - uuid: NEW
+          name: 'Instant AP/radio table walk'
+          type: SNMP_AGENT
+          snmp_oid: 'walk[1.3.6.1.4.1.14823.2.3.3.1.2.1.1,1.3.6.1.4.1.14823.2.3.3.1.2.2.1]'
+          key: aruba.walk
+          history: '0'
+          trends: '0'
+          value_type: TEXT
+          description: 'MIB: AI-AP-MIB aiAccessPointTable / aiRadioTable の一括取得'
+          tags:
+            - tag: component
+              value: raw
+        - uuid: NEW
+          name: 'AP data (JSON)'
+          type: DEPENDENT
+          key: aruba.ap.data
+          delay: '0'
+          history: '0'
+          trends: '0'
+          value_type: TEXT
+          description: |
+            walk 結果から監視対象 AP 1 台分 (AP 情報 + その AP のラジオ) を抜き出した JSON。
+            {$ARUBA.AP.IP} が設定されていればその IP の AP、未設定で AP が 1 台だけならその AP を選びます。
+            クラスタ構成で {$ARUBA.AP.IP} が未設定、または IP が見つからない場合はこのアイテムが「サポートされていない」になり、エラー内容が表示されます。
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - |
+__SELECT_AP_JS__
+          master_item:
+            key: aruba.walk
+          tags:
+            - tag: component
+              value: raw
+        - uuid: NEW
+          name: 'AP name'
+          type: DEPENDENT
+          key: aruba.ap.name
+          delay: '0'
+          history: 7d
+          trends: '0'
+          value_type: CHAR
+          description: 'MIB: AI-AP-MIB aiAPName'
+          inventory_link: NAME
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.ap.name
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          master_item:
+            key: aruba.ap.data
+          tags:
+            - tag: component
+              value: system
+        - uuid: NEW
+          name: 'AP model'
+          type: DEPENDENT
+          key: aruba.ap.model
+          delay: '0'
+          history: 7d
+          trends: '0'
+          value_type: CHAR
+          description: 'MIB: AI-AP-MIB aiAPModelName'
+          inventory_link: MODEL
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.ap.model
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          master_item:
+            key: aruba.ap.data
+          tags:
+            - tag: component
+              value: system
+        - uuid: NEW
+          name: 'AP serial number'
+          type: DEPENDENT
+          key: aruba.ap.serial
+          delay: '0'
+          history: 7d
+          trends: '0'
+          value_type: CHAR
+          description: 'MIB: AI-AP-MIB aiAPSerialNum'
+          inventory_link: SERIALNO_A
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.ap.serial
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          master_item:
+            key: aruba.ap.data
+          tags:
+            - tag: component
+              value: system
+          triggers:
+            - uuid: NEW
+              expression: 'change(/Aruba AP-505J by SNMP/aruba.ap.serial)=1 and length(last(/Aruba AP-505J by SNMP/aruba.ap.serial))>0'
+              name: 'AP serial number has changed'
+              event_name: 'AP serial number has changed (new: {ITEM.VALUE})'
+              priority: INFO
+              manual_close: 'YES'
+              description: 'シリアル番号が変わりました。機器交換が行われた可能性があります。'
+              tags:
+                - tag: scope
+                  value: notice
+        - uuid: NEW
+          name: 'AP MAC address'
+          type: DEPENDENT
+          key: aruba.ap.mac
+          delay: '0'
+          history: 7d
+          trends: '0'
+          value_type: CHAR
+          description: 'aiAccessPointTable のインデックス (aiAPMACAddress)'
+          inventory_link: MACADDRESS_A
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.ap.mac
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          master_item:
+            key: aruba.ap.data
+          tags:
+            - tag: component
+              value: system
+        - uuid: NEW
+          name: 'AP status'
+          type: DEPENDENT
+          key: aruba.ap.status
+          delay: '0'
+          history: 7d
+          description: 'MIB: AI-AP-MIB aiAPStatus (1: up, 2: down)'
+          valuemap:
+            name: 'AI-AP-MIB::aiAPStatus'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.ap.status
+          master_item:
+            key: aruba.ap.data
+          tags:
+            - tag: component
+              value: health
+          triggers:
+            - uuid: NEW
+              expression: 'last(/Aruba AP-505J by SNMP/aruba.ap.status)=2'
+              name: 'AP is down'
+              opdata: 'Status: {ITEM.LASTVALUE1}'
+              priority: HIGH
+              description: 'AI-AP-MIB 上で AP が down と報告されています (クラスタの VC 経由で取得している場合に検知可能)。'
+              tags:
+                - tag: scope
+                  value: availability
+            - uuid: NEW
+              expression: 'nodata(/Aruba AP-505J by SNMP/aruba.ap.status,{$SNMP.TIMEOUT})=1'
+              name: 'AP data is not available'
+              priority: WARNING
+              description: |
+                SNMP は応答していますが AP の情報を取得できていません。
+                「AP data (JSON)」アイテムのエラーを確認してください。クラスタ構成の場合は {$ARUBA.AP.IP} の設定が必要です。
+              dependencies:
+                - name: 'No SNMP data collection'
+                  expression: 'max(/Aruba AP-505J by SNMP/zabbix[host,snmp,available],{$SNMP.TIMEOUT})=0'
+              tags:
+                - tag: scope
+                  value: availability
+        - uuid: NEW
+          name: 'CPU utilization'
+          type: DEPENDENT
+          key: aruba.ap.cpu.util
+          delay: '0'
+          history: 7d
+          value_type: FLOAT
+          units: '%'
+          description: 'MIB: AI-AP-MIB aiAPCPUUtilization'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.ap.cpu
+          master_item:
+            key: aruba.ap.data
+          tags:
+            - tag: component
+              value: cpu
+          triggers:
+            - uuid: NEW
+              expression: 'min(/Aruba AP-505J by SNMP/aruba.ap.cpu.util,5m)>{$ARUBA.CPU.UTIL.CRIT}'
+              name: 'High CPU utilization'
+              event_name: 'High CPU utilization (over {$ARUBA.CPU.UTIL.CRIT}% for 5m)'
+              opdata: 'Current utilization: {ITEM.LASTVALUE1}'
+              priority: WARNING
+              tags:
+                - tag: scope
+                  value: performance
+        - uuid: NEW
+          name: 'Memory free'
+          type: DEPENDENT
+          key: aruba.ap.memory.free
+          delay: '0'
+          history: 7d
+          units: B
+          description: 'MIB: AI-AP-MIB aiAPMemoryFree'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.ap.memory_free
+          master_item:
+            key: aruba.ap.data
+          tags:
+            - tag: component
+              value: memory
+        - uuid: NEW
+          name: 'Memory total'
+          type: DEPENDENT
+          key: aruba.ap.memory.total
+          delay: '0'
+          history: 7d
+          units: B
+          description: 'MIB: AI-AP-MIB aiAPTotalMemory'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.ap.memory_total
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          master_item:
+            key: aruba.ap.data
+          tags:
+            - tag: component
+              value: memory
+        - uuid: NEW
+          name: 'Memory utilization'
+          type: DEPENDENT
+          key: aruba.ap.memory.util
+          delay: '0'
+          history: 7d
+          value_type: FLOAT
+          units: '%'
+          description: '(1 - 空きメモリ / 総メモリ) x 100'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.ap.memory_util
+          master_item:
+            key: aruba.ap.data
+          tags:
+            - tag: component
+              value: memory
+          triggers:
+            - uuid: NEW
+              expression: 'min(/Aruba AP-505J by SNMP/aruba.ap.memory.util,5m)>{$ARUBA.MEMORY.UTIL.MAX}'
+              name: 'High memory utilization'
+              event_name: 'High memory utilization (over {$ARUBA.MEMORY.UTIL.MAX}% for 5m)'
+              opdata: 'Current utilization: {ITEM.LASTVALUE1}'
+              priority: AVERAGE
+              tags:
+                - tag: scope
+                  value: capacity
+        - uuid: NEW
+          name: 'Uptime'
+          type: DEPENDENT
+          key: aruba.ap.uptime
+          delay: '0'
+          history: 7d
+          units: uptime
+          description: 'MIB: AI-AP-MIB aiAPUptime'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.ap.uptime
+          master_item:
+            key: aruba.ap.data
+          tags:
+            - tag: component
+              value: system
+          triggers:
+            - uuid: NEW
+              expression: 'last(/Aruba AP-505J by SNMP/aruba.ap.uptime)<10m'
+              name: 'AP has been restarted'
+              event_name: 'AP has been restarted (uptime < 10m)'
+              priority: WARNING
+              manual_close: 'YES'
+              tags:
+                - tag: scope
+                  value: notice
+        - uuid: NEW
+          name: 'Wireless clients'
+          type: DEPENDENT
+          key: aruba.ap.clients
+          delay: '0'
+          history: 7d
+          description: 'この AP の全ラジオの接続クライアント数の合計'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.ap.clients
+          master_item:
+            key: aruba.ap.data
+          tags:
+            - tag: component
+              value: wireless
+          triggers:
+            - uuid: NEW
+              expression: 'min(/Aruba AP-505J by SNMP/aruba.ap.clients,10m)>{$ARUBA.CLIENTS.MAX.WARN}'
+              name: 'Too many wireless clients'
+              event_name: 'Too many wireless clients (over {$ARUBA.CLIENTS.MAX.WARN} for 10m)'
+              opdata: 'Clients: {ITEM.LASTVALUE1}'
+              priority: WARNING
+              tags:
+                - tag: scope
+                  value: capacity
+        - uuid: NEW
+          name: 'Interface table walk'
+          type: SNMP_AGENT
+          snmp_oid: 'walk[1.3.6.1.2.1.2.2.1.2,1.3.6.1.2.1.2.2.1.7,1.3.6.1.2.1.2.2.1.8,1.3.6.1.2.1.2.2.1.14,1.3.6.1.2.1.2.2.1.20,1.3.6.1.2.1.31.1.1.1.1,1.3.6.1.2.1.31.1.1.1.6,1.3.6.1.2.1.31.1.1.1.10,1.3.6.1.2.1.31.1.1.1.15]'
+          key: net.if.walk
+          history: '0'
+          trends: '0'
+          value_type: TEXT
+          description: 'MIB: IF-MIB ifTable / ifXTable の一括取得'
+          tags:
+            - tag: component
+              value: raw
+      discovery_rules:
+        - uuid: NEW
+          name: 'Radio discovery'
+          type: DEPENDENT
+          key: aruba.radio.discovery
+          delay: '0'
+          lifetime: 7d
+          enabled_lifetime_type: DISABLE_NEVER
+          description: 'この AP のラジオを検出します。AP-505J は 5GHz と 2.4GHz の 2 ラジオです。'
+          item_prototypes:
+            - uuid: NEW
+              name: 'Radio {#RADIO.BAND}: Status'
+              type: DEPENDENT
+              key: 'aruba.radio.status[{#RADIO.INDEX}]'
+              delay: '0'
+              history: 7d
+              description: 'MIB: AI-AP-MIB aiRadioStatus (1: up, 2: down)'
+              valuemap:
+                name: 'AI-AP-MIB::aiRadioStatus'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.radios[?(@.index == ''{#RADIO.INDEX}'')].status.first()'
+              master_item:
+                key: aruba.ap.data
+              tags:
+                - tag: component
+                  value: wireless
+                - tag: radio
+                  value: '{#RADIO.BAND}'
+              trigger_prototypes:
+                - uuid: NEW
+                  expression: 'last(/Aruba AP-505J by SNMP/aruba.radio.status[{#RADIO.INDEX}])=2'
+                  name: 'Radio {#RADIO.BAND}: Radio is down'
+                  opdata: 'Status: {ITEM.LASTVALUE1}'
+                  priority: AVERAGE
+                  tags:
+                    - tag: scope
+                      value: availability
+            - uuid: NEW
+              name: 'Radio {#RADIO.BAND}: Channel'
+              type: DEPENDENT
+              key: 'aruba.radio.channel[{#RADIO.INDEX}]'
+              delay: '0'
+              history: 7d
+              trends: '0'
+              value_type: CHAR
+              description: 'MIB: AI-AP-MIB aiRadioChannel (文字列。帯域幅を示す記号が付く場合あり)'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.radios[?(@.index == ''{#RADIO.INDEX}'')].channel.first()'
+              master_item:
+                key: aruba.ap.data
+              tags:
+                - tag: component
+                  value: wireless
+                - tag: radio
+                  value: '{#RADIO.BAND}'
+              trigger_prototypes:
+                - uuid: NEW
+                  expression: 'change(/Aruba AP-505J by SNMP/aruba.radio.channel[{#RADIO.INDEX}])<>0'
+                  recovery_mode: NONE
+                  name: 'Radio {#RADIO.BAND}: Channel has changed'
+                  event_name: 'Radio {#RADIO.BAND}: Channel has changed (now: {ITEM.VALUE})'
+                  status: DISABLED
+                  priority: INFO
+                  manual_close: 'YES'
+                  description: 'ARM / AirMatch によるチャネル変更や DFS (レーダー検知) によるチャネル移動を通知します (既定は無効)。'
+                  tags:
+                    - tag: scope
+                      value: notice
+            - uuid: NEW
+              name: 'Radio {#RADIO.BAND}: Transmit power'
+              type: DEPENDENT
+              key: 'aruba.radio.txpower[{#RADIO.INDEX}]'
+              delay: '0'
+              history: 7d
+              units: dBm
+              description: 'MIB: AI-AP-MIB aiRadioTransmitPower (ファームウェアにより 0.5dBm 単位の場合あり)'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.radios[?(@.index == ''{#RADIO.INDEX}'')].txpower.first()'
+              master_item:
+                key: aruba.ap.data
+              tags:
+                - tag: component
+                  value: wireless
+                - tag: radio
+                  value: '{#RADIO.BAND}'
+            - uuid: NEW
+              name: 'Radio {#RADIO.BAND}: Noise floor'
+              type: DEPENDENT
+              key: 'aruba.radio.noise[{#RADIO.INDEX}]'
+              delay: '0'
+              history: 7d
+              description: 'MIB: AI-AP-MIB aiRadioNoiseFloor (絶対値で返る。例: 95 = -95dBm)'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.radios[?(@.index == ''{#RADIO.INDEX}'')].noise.first()'
+              master_item:
+                key: aruba.ap.data
+              tags:
+                - tag: component
+                  value: wireless
+                - tag: radio
+                  value: '{#RADIO.BAND}'
+            - uuid: NEW
+              name: 'Radio {#RADIO.BAND}: Channel utilization'
+              type: DEPENDENT
+              key: 'aruba.radio.util[{#RADIO.INDEX}]'
+              delay: '0'
+              history: 7d
+              value_type: FLOAT
+              units: '%'
+              description: 'MIB: AI-AP-MIB aiRadioUtilization4 (直近 4 秒間のチャネル使用率)'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.radios[?(@.index == ''{#RADIO.INDEX}'')].util.first()'
+              master_item:
+                key: aruba.ap.data
+              tags:
+                - tag: component
+                  value: wireless
+                - tag: radio
+                  value: '{#RADIO.BAND}'
+              trigger_prototypes:
+                - uuid: NEW
+                  expression: 'min(/Aruba AP-505J by SNMP/aruba.radio.util[{#RADIO.INDEX}],15m)>{$ARUBA.RADIO.UTIL.MAX}'
+                  name: 'Radio {#RADIO.BAND}: High channel utilization'
+                  event_name: 'Radio {#RADIO.BAND}: High channel utilization (over {$ARUBA.RADIO.UTIL.MAX}% for 15m)'
+                  opdata: 'Current utilization: {ITEM.LASTVALUE1}'
+                  priority: WARNING
+                  dependencies:
+                    - name: 'Radio {#RADIO.BAND}: Radio is down'
+                      expression: 'last(/Aruba AP-505J by SNMP/aruba.radio.status[{#RADIO.INDEX}])=2'
+                  tags:
+                    - tag: scope
+                      value: performance
+            - uuid: NEW
+              name: 'Radio {#RADIO.BAND}: Clients'
+              type: DEPENDENT
+              key: 'aruba.radio.clients[{#RADIO.INDEX}]'
+              delay: '0'
+              history: 7d
+              description: 'MIB: AI-AP-MIB aiRadioClientNum'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.radios[?(@.index == ''{#RADIO.INDEX}'')].clients.first()'
+              master_item:
+                key: aruba.ap.data
+              tags:
+                - tag: component
+                  value: wireless
+                - tag: radio
+                  value: '{#RADIO.BAND}'
+            - uuid: NEW
+              name: 'Radio {#RADIO.BAND}: Bits sent'
+              type: DEPENDENT
+              key: 'aruba.radio.tx.bps[{#RADIO.INDEX}]'
+              delay: '0'
+              history: 7d
+              units: bps
+              description: 'MIB: AI-AP-MIB aiRadioTxDataBytes (Counter32)'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.radios[?(@.index == ''{#RADIO.INDEX}'')].tx_bytes.first()'
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+                - type: MULTIPLIER
+                  parameters:
+                    - '8'
+              master_item:
+                key: aruba.ap.data
+              tags:
+                - tag: component
+                  value: wireless
+                - tag: radio
+                  value: '{#RADIO.BAND}'
+            - uuid: NEW
+              name: 'Radio {#RADIO.BAND}: Bits received'
+              type: DEPENDENT
+              key: 'aruba.radio.rx.bps[{#RADIO.INDEX}]'
+              delay: '0'
+              history: 7d
+              units: bps
+              description: 'MIB: AI-AP-MIB aiRadioRxDataBytes (Counter32)'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.radios[?(@.index == ''{#RADIO.INDEX}'')].rx_bytes.first()'
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+                - type: MULTIPLIER
+                  parameters:
+                    - '8'
+              master_item:
+                key: aruba.ap.data
+              tags:
+                - tag: component
+                  value: wireless
+                - tag: radio
+                  value: '{#RADIO.BAND}'
+            - uuid: NEW
+              name: 'Radio {#RADIO.BAND}: Transmit drops'
+              type: DEPENDENT
+              key: 'aruba.radio.tx.drops[{#RADIO.INDEX}]'
+              delay: '0'
+              history: 7d
+              value_type: FLOAT
+              units: fps
+              description: 'MIB: AI-AP-MIB aiRadioTxDrops (Counter32)'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.radios[?(@.index == ''{#RADIO.INDEX}'')].tx_drops.first()'
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              master_item:
+                key: aruba.ap.data
+              tags:
+                - tag: component
+                  value: wireless
+                - tag: radio
+                  value: '{#RADIO.BAND}'
+            - uuid: NEW
+              name: 'Radio {#RADIO.BAND}: Receive bad frames'
+              type: DEPENDENT
+              key: 'aruba.radio.rx.bad[{#RADIO.INDEX}]'
+              delay: '0'
+              history: 7d
+              value_type: FLOAT
+              units: fps
+              description: 'MIB: AI-AP-MIB aiRadioRxBad (Counter32)'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.radios[?(@.index == ''{#RADIO.INDEX}'')].rx_bad.first()'
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              master_item:
+                key: aruba.ap.data
+              tags:
+                - tag: component
+                  value: wireless
+                - tag: radio
+                  value: '{#RADIO.BAND}'
+          graph_prototypes:
+            - uuid: NEW
+              name: 'Radio {#RADIO.BAND}: Traffic'
+              graph_items:
+                - drawtype: GRADIENT_LINE
+                  color: 1A7C11
+                  item:
+                    host: 'Aruba AP-505J by SNMP'
+                    key: 'aruba.radio.rx.bps[{#RADIO.INDEX}]'
+                - sortorder: '1'
+                  drawtype: BOLD_LINE
+                  color: 2774A4
+                  item:
+                    host: 'Aruba AP-505J by SNMP'
+                    key: 'aruba.radio.tx.bps[{#RADIO.INDEX}]'
+            - uuid: NEW
+              name: 'Radio {#RADIO.BAND}: Clients and utilization'
+              graph_items:
+                - color: 1A7C11
+                  item:
+                    host: 'Aruba AP-505J by SNMP'
+                    key: 'aruba.radio.clients[{#RADIO.INDEX}]'
+                - sortorder: '1'
+                  color: F63100
+                  yaxisside: RIGHT
+                  item:
+                    host: 'Aruba AP-505J by SNMP'
+                    key: 'aruba.radio.util[{#RADIO.INDEX}]'
+          master_item:
+            key: aruba.ap.data
+          lld_macro_paths:
+            - lld_macro: '{#RADIO.BAND}'
+              path: $.band
+            - lld_macro: '{#RADIO.INDEX}'
+              path: $.index
+            - lld_macro: '{#RADIO.MAC}'
+              path: $.mac
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - |
+                  return JSON.stringify(JSON.parse(value).radios.map(function (r) {
+                      return { index: r.index, band: r.band, mac: r.mac };
+                  }));
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 6h
+        - uuid: NEW
+          name: 'Network interface discovery'
+          type: DEPENDENT
+          key: net.if.discovery
+          delay: '0'
+          filter:
+            evaltype: AND
+            conditions:
+              - macro: '{#IFNAME}'
+                value: '{$NET.IF.IFNAME.MATCHES}'
+                formulaid: A
+              - macro: '{#IFNAME}'
+                value: '{$NET.IF.IFNAME.NOT_MATCHES}'
+                operator: NOT_MATCHES_REGEX
+                formulaid: B
+              - macro: '{#IFADMINSTATUS}'
+                value: '{$NET.IF.IFADMINSTATUS.MATCHES}'
+                formulaid: C
+          lifetime: 7d
+          enabled_lifetime_type: DISABLE_NEVER
+          description: 'IF-MIB から有線インターフェースを検出します。AP-505J の有線ポートは E0 (eth0) の 1 ポートです。'
+          item_prototypes:
+            - uuid: NEW
+              name: 'Interface {#IFNAME}: Operational status'
+              type: DEPENDENT
+              key: 'net.if.status[ifOperStatus.{#SNMPINDEX}]'
+              delay: '0'
+              history: 7d
+              description: 'MIB: IF-MIB ifOperStatus'
+              valuemap:
+                name: 'IF-MIB::ifOperStatus'
+              preprocessing:
+                - type: SNMP_WALK_VALUE
+                  parameters:
+                    - '1.3.6.1.2.1.2.2.1.8.{#SNMPINDEX}'
+                    - '0'
+              master_item:
+                key: net.if.walk
+              tags:
+                - tag: component
+                  value: network
+                - tag: interface
+                  value: '{#IFNAME}'
+              trigger_prototypes:
+                - uuid: NEW
+                  expression: '{$NET.IF.IFCONTROL:"{#IFNAME}"}=1 and last(/Aruba AP-505J by SNMP/net.if.status[ifOperStatus.{#SNMPINDEX}])=2'
+                  name: 'Interface {#IFNAME}: Link down'
+                  opdata: 'Current state: {ITEM.LASTVALUE1}'
+                  priority: AVERAGE
+                  manual_close: 'YES'
+                  tags:
+                    - tag: scope
+                      value: availability
+            - uuid: NEW
+              name: 'Interface {#IFNAME}: Speed'
+              type: DEPENDENT
+              key: 'net.if.speed[ifHighSpeed.{#SNMPINDEX}]'
+              delay: '0'
+              history: 7d
+              units: bps
+              description: 'MIB: IF-MIB ifHighSpeed (Mbps -> bps)'
+              preprocessing:
+                - type: SNMP_WALK_VALUE
+                  parameters:
+                    - '1.3.6.1.2.1.31.1.1.1.15.{#SNMPINDEX}'
+                    - '0'
+                - type: MULTIPLIER
+                  parameters:
+                    - '1000000'
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
+              master_item:
+                key: net.if.walk
+              tags:
+                - tag: component
+                  value: network
+                - tag: interface
+                  value: '{#IFNAME}'
+              trigger_prototypes:
+                - uuid: NEW
+                  expression: 'change(/Aruba AP-505J by SNMP/net.if.speed[ifHighSpeed.{#SNMPINDEX}])<0 and last(/Aruba AP-505J by SNMP/net.if.speed[ifHighSpeed.{#SNMPINDEX}])>0 and last(/Aruba AP-505J by SNMP/net.if.status[ifOperStatus.{#SNMPINDEX}])<>2'
+                  recovery_mode: RECOVERY_EXPRESSION
+                  recovery_expression: '(change(/Aruba AP-505J by SNMP/net.if.speed[ifHighSpeed.{#SNMPINDEX}])>0 and last(/Aruba AP-505J by SNMP/net.if.speed[ifHighSpeed.{#SNMPINDEX}],#2)>0) or last(/Aruba AP-505J by SNMP/net.if.status[ifOperStatus.{#SNMPINDEX}])=2'
+                  name: 'Interface {#IFNAME}: Ethernet has changed to lower speed than it was before'
+                  opdata: 'Current reported speed: {ITEM.LASTVALUE1}'
+                  priority: INFO
+                  manual_close: 'YES'
+                  description: 'リンク速度が低下しました (例: 2.5G/1G → 100M)。ケーブルや PoE スイッチ側の設定を確認してください。'
+                  dependencies:
+                    - name: 'Interface {#IFNAME}: Link down'
+                      expression: '{$NET.IF.IFCONTROL:"{#IFNAME}"}=1 and last(/Aruba AP-505J by SNMP/net.if.status[ifOperStatus.{#SNMPINDEX}])=2'
+                  tags:
+                    - tag: scope
+                      value: performance
+            - uuid: NEW
+              name: 'Interface {#IFNAME}: Bits received'
+              type: DEPENDENT
+              key: 'net.if.in[ifHCInOctets.{#SNMPINDEX}]'
+              delay: '0'
+              history: 7d
+              units: bps
+              description: 'MIB: IF-MIB ifHCInOctets'
+              preprocessing:
+                - type: SNMP_WALK_VALUE
+                  parameters:
+                    - '1.3.6.1.2.1.31.1.1.1.6.{#SNMPINDEX}'
+                    - '0'
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+                - type: MULTIPLIER
+                  parameters:
+                    - '8'
+              master_item:
+                key: net.if.walk
+              tags:
+                - tag: component
+                  value: network
+                - tag: interface
+                  value: '{#IFNAME}'
+            - uuid: NEW
+              name: 'Interface {#IFNAME}: Bits sent'
+              type: DEPENDENT
+              key: 'net.if.out[ifHCOutOctets.{#SNMPINDEX}]'
+              delay: '0'
+              history: 7d
+              units: bps
+              description: 'MIB: IF-MIB ifHCOutOctets'
+              preprocessing:
+                - type: SNMP_WALK_VALUE
+                  parameters:
+                    - '1.3.6.1.2.1.31.1.1.1.10.{#SNMPINDEX}'
+                    - '0'
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+                - type: MULTIPLIER
+                  parameters:
+                    - '8'
+              master_item:
+                key: net.if.walk
+              tags:
+                - tag: component
+                  value: network
+                - tag: interface
+                  value: '{#IFNAME}'
+            - uuid: NEW
+              name: 'Interface {#IFNAME}: Inbound packets with errors'
+              type: DEPENDENT
+              key: 'net.if.in.errors[ifInErrors.{#SNMPINDEX}]'
+              delay: '0'
+              history: 7d
+              value_type: FLOAT
+              description: 'MIB: IF-MIB ifInErrors'
+              preprocessing:
+                - type: SNMP_WALK_VALUE
+                  parameters:
+                    - '1.3.6.1.2.1.2.2.1.14.{#SNMPINDEX}'
+                    - '0'
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              master_item:
+                key: net.if.walk
+              tags:
+                - tag: component
+                  value: network
+                - tag: interface
+                  value: '{#IFNAME}'
+            - uuid: NEW
+              name: 'Interface {#IFNAME}: Outbound packets with errors'
+              type: DEPENDENT
+              key: 'net.if.out.errors[ifOutErrors.{#SNMPINDEX}]'
+              delay: '0'
+              history: 7d
+              value_type: FLOAT
+              description: 'MIB: IF-MIB ifOutErrors'
+              preprocessing:
+                - type: SNMP_WALK_VALUE
+                  parameters:
+                    - '1.3.6.1.2.1.2.2.1.20.{#SNMPINDEX}'
+                    - '0'
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              master_item:
+                key: net.if.walk
+              tags:
+                - tag: component
+                  value: network
+                - tag: interface
+                  value: '{#IFNAME}'
+              trigger_prototypes:
+                - uuid: NEW
+                  expression: 'min(/Aruba AP-505J by SNMP/net.if.in.errors[ifInErrors.{#SNMPINDEX}],5m)>{$NET.IF.ERRORS.WARN:"{#IFNAME}"} or min(/Aruba AP-505J by SNMP/net.if.out.errors[ifOutErrors.{#SNMPINDEX}],5m)>{$NET.IF.ERRORS.WARN:"{#IFNAME}"}'
+                  recovery_mode: RECOVERY_EXPRESSION
+                  recovery_expression: 'max(/Aruba AP-505J by SNMP/net.if.in.errors[ifInErrors.{#SNMPINDEX}],5m)<{$NET.IF.ERRORS.WARN:"{#IFNAME}"}*0.8 and max(/Aruba AP-505J by SNMP/net.if.out.errors[ifOutErrors.{#SNMPINDEX}],5m)<{$NET.IF.ERRORS.WARN:"{#IFNAME}"}*0.8'
+                  name: 'Interface {#IFNAME}: High error rate'
+                  event_name: 'Interface {#IFNAME}: High error rate (>{$NET.IF.ERRORS.WARN:"{#IFNAME}"} for 5m)'
+                  opdata: 'errors in: {ITEM.LASTVALUE1}, out: {ITEM.LASTVALUE2}'
+                  priority: WARNING
+                  manual_close: 'YES'
+                  dependencies:
+                    - name: 'Interface {#IFNAME}: Link down'
+                      expression: '{$NET.IF.IFCONTROL:"{#IFNAME}"}=1 and last(/Aruba AP-505J by SNMP/net.if.status[ifOperStatus.{#SNMPINDEX}])=2'
+                  tags:
+                    - tag: scope
+                      value: performance
+          graph_prototypes:
+            - uuid: NEW
+              name: 'Interface {#IFNAME}: Network traffic'
+              graph_items:
+                - drawtype: GRADIENT_LINE
+                  color: 1A7C11
+                  item:
+                    host: 'Aruba AP-505J by SNMP'
+                    key: 'net.if.in[ifHCInOctets.{#SNMPINDEX}]'
+                - sortorder: '1'
+                  drawtype: BOLD_LINE
+                  color: 2774A4
+                  item:
+                    host: 'Aruba AP-505J by SNMP'
+                    key: 'net.if.out[ifHCOutOctets.{#SNMPINDEX}]'
+          master_item:
+            key: net.if.walk
+          preprocessing:
+            - type: SNMP_WALK_TO_JSON
+              parameters:
+                - '{#IFNAME}'
+                - '1.3.6.1.2.1.31.1.1.1.1'
+                - '0'
+                - '{#IFDESCR}'
+                - '1.3.6.1.2.1.2.2.1.2'
+                - '0'
+                - '{#IFADMINSTATUS}'
+                - '1.3.6.1.2.1.2.2.1.7'
+                - '0'
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 6h
+      tags:
+        - tag: class
+          value: network
+        - tag: target
+          value: aruba
+        - tag: target
+          value: ap-505j
+      macros:
+        - macro: '{$ARUBA.AP.IP}'
+          description: '監視対象 AP の IP。スタンドアロン IAP なら空のままで可。クラスタ構成では必須 (AP データの選択と ICMP の宛先に使用)'
+        - macro: '{$ARUBA.CLIENTS.MAX.WARN}'
+          value: '100'
+          description: 'AP の接続クライアント数の警告閾値'
+        - macro: '{$ARUBA.CPU.UTIL.CRIT}'
+          value: '90'
+          description: 'CPU 使用率の閾値 (%)'
+        - macro: '{$ARUBA.MEMORY.UTIL.MAX}'
+          value: '90'
+          description: 'メモリ使用率の閾値 (%)'
+        - macro: '{$ARUBA.RADIO.UTIL.MAX}'
+          value: '80'
+          description: 'チャネル使用率の閾値 (%)'
+        - macro: '{$ICMP_LOSS_WARN}'
+          value: '20'
+          description: 'ICMP ロス率の警告閾値 (%)'
+        - macro: '{$ICMP_RESPONSE_TIME_WARN}'
+          value: '0.15'
+          description: 'ICMP 応答時間の警告閾値 (秒)'
+        - macro: '{$NET.IF.ERRORS.WARN}'
+          value: '2'
+          description: 'インターフェースエラー率の警告閾値 (packets/s)'
+        - macro: '{$NET.IF.IFADMINSTATUS.MATCHES}'
+          value: '^1$'
+          description: '検出対象とする ifAdminStatus (1: up)'
+        - macro: '{$NET.IF.IFCONTROL}'
+          value: '1'
+          description: '1 でリンクダウン通知を有効化。IF 毎にコンテキストマクロで上書き可能'
+        - macro: '{$NET.IF.IFNAME.MATCHES}'
+          value: '^(eth|bond)[0-9]+$'
+          description: '検出対象とするインターフェース名 (正規表現)'
+        - macro: '{$NET.IF.IFNAME.NOT_MATCHES}'
+          value: CHANGE_IF_NEEDED
+          description: '検出から除外するインターフェース名 (正規表現)'
+        - macro: '{$SNMP.TIMEOUT}'
+          value: 5m
+          description: 'データが途絶えたと判定するまでの時間'
+      valuemaps:
+        - uuid: NEW
+          name: 'AI-AP-MIB::aiAPStatus'
+          mappings:
+            - value: '1'
+              newvalue: up
+            - value: '2'
+              newvalue: down
+        - uuid: NEW
+          name: 'AI-AP-MIB::aiRadioStatus'
+          mappings:
+            - value: '1'
+              newvalue: up
+            - value: '2'
+              newvalue: down
+        - uuid: NEW
+          name: 'IF-MIB::ifOperStatus'
+          mappings:
+            - value: '1'
+              newvalue: up
+            - value: '2'
+              newvalue: down
+            - value: '3'
+              newvalue: testing
+            - value: '4'
+              newvalue: unknown
+            - value: '5'
+              newvalue: dormant
+            - value: '6'
+              newvalue: notPresent
+            - value: '7'
+              newvalue: lowerLayerDown
+        - uuid: NEW
+          name: 'Service state'
+          mappings:
+            - value: '0'
+              newvalue: Down
+            - value: '1'
+              newvalue: Up
+        - uuid: NEW
+          name: zabbix.host.available
+          mappings:
+            - value: '0'
+              newvalue: 'not available'
+            - value: '1'
+              newvalue: available
+            - value: '2'
+              newvalue: unknown
