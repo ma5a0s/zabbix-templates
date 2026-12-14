@@ -1,5 +1,7 @@
 # Aruba AP-505J by SNMP (Zabbix 7.0+)
 
+[日本語](#aruba-ap-505j-by-snmp-zabbix-70) | [English](#english)
+
 HPE Aruba Networking AP-505 / AP-505J を **AP 1 台 = Zabbix ホスト 1 台** で SNMP 監視するテンプレートです。Instant AOS (IAP) モードの AP が対象です。
 
 - インポートするファイル: `template_aruba_ap505j_snmp.yaml`
@@ -105,6 +107,120 @@ snmpwalk -v2c -c <community> <ap-ip> 1.3.6.1.4.1.14823.2.3.3.1.2.2.1
 - `src/template.in.yaml` — テンプレート本体（`__SELECT_AP_JS__` の位置に JS が埋め込まれる）
 - `src/dashboard.py` — ダッシュボードの定義（配置、色、しきい値）
 - `src/select_ap.js` — walk 結果から対象 AP を選んで JSON 化する前処理スクリプト
+
+```bash
+python3 src/build.py
+```
+
+---
+
+## English
+
+A template that monitors an HPE Aruba Networking AP-505 / AP-505J over SNMP, with **one AP per Zabbix host**. It targets APs running Instant AOS (IAP).
+
+- File to import: `template_aruba_ap505j_snmp.yaml`
+- Requires: Zabbix 7.0 or later
+- MIBs: AI-AP-MIB (`1.3.6.1.4.1.14823.2.3.3.1`), SNMPv2-MIB, IF-MIB
+
+### Supported modes
+
+| Mode | Per-AP SNMP | This template |
+|---|---|---|
+| Instant AOS 8.x (IAP) | Yes, AI-AP-MIB | **Supported** |
+| Campus AP (under an AOS 8 mobility controller) | No | Not supported (monitor the controller with WLSX-WLAN-MIB) |
+| AOS 10 (managed by Central) | No | Not supported (use the Central API) |
+
+### How the target AP is selected
+
+The AI-AP-MIB AP table lists every AP in the cluster. A JavaScript preprocessing step picks out the one AP being monitored (its AP entry and its radios) from the walked tables.
+
+| Setup | Host configuration |
+|---|---|
+| Standalone IAP (a single AP) | Set the AP's IP on the SNMP interface. No macro needed |
+| Cluster | Set the AP's IP (or the VC's IP) on the SNMP interface, and set the macro `{$ARUBA.AP.IP}` to **the IP of the AP to monitor** |
+
+- `{$ARUBA.AP.IP}` is also the ICMP ping target. If it is empty, the host interface IP is pinged.
+- If the target AP is not found, the item "AP data (JSON)" becomes unsupported with the error message, and the trigger "AP data is not available" fires.
+- If a cluster member AP does not return AI-AP-MIB when queried on its own IP, point the SNMP interface at the VC's IP and set `{$ARUBA.AP.IP}` to the member AP's IP. AP data, radios and ping then belong to the target AP, but system information (sysName etc.) and the wired interfaces belong to the VC.
+
+### What is monitored
+
+| Area | Items | Main triggers |
+|---|---|---|
+| Availability | ICMP ping / loss / response time, SNMP availability | ICMP unreachable, packet loss, no SNMP data, AP data not available |
+| AP | Name, model, serial, MAC, status, CPU, memory, uptime, associated clients | AP down, CPU > 90%, memory > 90%, restarted, serial changed (hardware replaced), clients > 100 |
+| Radios (LLD: 5 GHz / 2.4 GHz) | Status, channel, tx power, noise floor, channel utilization, clients, tx/rx bps, tx drops, rx bad frames | Radio down, channel utilization > 80% for 15 min, channel changed (disabled by default) |
+| Wired interfaces (LLD) | Status, speed, tx/rx bps, errors | Link down, speed degraded (e.g. 1G → 100M), high error rate |
+| System | sysName / sysDescr / sysLocation | |
+
+The AP name, model, serial and MAC also go to host inventory (when inventory mode is Automatic).
+
+### Dashboard
+
+The template includes the dashboard "AP-505J ダッシュボード". Open it from **Monitoring > Hosts** via the host's "Dashboards" link. Page names are in Japanese.
+
+| Page | Contents |
+|---|---|
+| 概要 (Overview) | Tiles for status, SNMP, uptime, clients, ping and loss / CPU and memory gauges / channel utilization / current problems / graphs of clients and traffic |
+| 無線 (Radio) | Status, channel and clients per radio / noise floor, tx power, tx drops, rx bad frames |
+| 有線・システム (Wired & system) | Port status and link speed / wired traffic and errors / ping and loss / CPU and memory over time |
+
+- Graph colours are the same on every page: 5 GHz blue, 2.4 GHz orange, receive teal, transmit violet.
+- The values at which tiles and gauges change colour are fixed (widget settings cannot use macros), so they do not follow the trigger macros. Edit `src/dashboard.py` if you need different values.
+
+### AP configuration (Instant)
+
+WebUI: **System > Admin > SNMP**, or CLI:
+
+```
+snmp-server community <community>
+```
+
+### Zabbix configuration
+
+1. Import `template_aruba_ap505j_snmp.yaml` from **Data collection > Templates > Import**.
+2. Create one host per AP and set the SNMP interface and community (`{$SNMP_COMMUNITY}`).
+3. Link the template `Aruba AP-505J by SNMP`.
+4. In a cluster, set the host macro `{$ARUBA.AP.IP}` to the AP's IP.
+
+### Main macros
+
+| Macro | Default | Description |
+|---|---|---|
+| `{$ARUBA.AP.IP}` | (empty) | IP of the AP to monitor. Required in a cluster |
+| `{$ARUBA.CPU.UTIL.CRIT}` | 90 | CPU utilization threshold (%) |
+| `{$ARUBA.MEMORY.UTIL.MAX}` | 90 | Memory utilization threshold (%) |
+| `{$ARUBA.RADIO.UTIL.MAX}` | 80 | Channel utilization threshold (%) |
+| `{$ARUBA.CLIENTS.MAX.WARN}` | 100 | Associated clients threshold |
+| `{$NET.IF.IFNAME.MATCHES}` | `^(eth\|bond)[0-9]+$` | Filter for wired interface discovery |
+| `{$NET.IF.IFCONTROL:"<ifname>"}` | 1 | Set to 0 to suppress link-down alerts for that interface |
+
+### Check before deploying
+
+The column numbers were checked against AI-AP-MIB (the 2020-08-14 revision shipped with LibreNMS) and against a walk from a real AP-505J (AOS 8.13.3.0, single AP). Other versions may differ. `snmpwalk` without an OID returns only the standard MIBs, so always give the OID. Walk your AP and confirm the columns below return the expected values.
+
+```bash
+snmpwalk -v2c -c <community> <ap-ip> 1.3.6.1.4.1.14823.2.3.3.1.2.1.1
+```
+
+```bash
+snmpwalk -v2c -c <community> <ap-ip> 1.3.6.1.4.1.14823.2.3.3.1.2.2.1
+```
+
+| Table | Columns |
+|---|---|
+| aiAccessPointTable `.2.1.1` | .2 name / .3 IP / .4 serial / .6 model / .7 CPU% / .8 free memory / .9 uptime / .10 total memory / .11 status |
+| aiRadioTable `.2.2.1` | .2 radio number / .3 MAC / .4 channel / .5 tx power / .6 noise / .7 utilization / .12 tx bytes / .13 tx drops / .16 rx bytes / .18 rx bad / .20 status / .21 clients |
+
+If they differ, fix the column numbers in `src/select_ap.js` and regenerate the template.
+
+### Editing the template
+
+The template is generated from `src/`. Do not edit the YAML directly; regenerate it as below (existing UUIDs are kept).
+
+- `src/template.in.yaml` — the template body (the JS is embedded at `__SELECT_AP_JS__`)
+- `src/dashboard.py` — the dashboard definition (layout, colours, thresholds)
+- `src/select_ap.js` — preprocessing script that picks the target AP from the walk and outputs JSON
 
 ```bash
 python3 src/build.py
